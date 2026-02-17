@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>YouTube Dynamic Embed</title>
+<style>
+body {
+    margin: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+iframe {
+    width: 90vw;
+    height: 50vw;
+    max-height: 90vh;
+}
+</style>
+</head>
+<body>
+
+<div id="container"></div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let vid = params.get("vid");
+
+function extractVideoID(url) {
+    if (!url) return null;
+
+    // youtu.be/ID
+    if (url.includes("youtu.be/")) {
+        return url.split("youtu.be/")[1].split(/[?&]/)[0];
+    }
+
+    // youtube.com/watch?v=ID
+    if (url.includes("watch?v=")) {
+        return url.split("watch?v=")[1].split("&")[0];
+    }
+
+    // already just ID
+    if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
+        return url;
+    }
+
+    return null;
+}
+
+const videoID = extractVideoID(vid);
+
+if (videoID) {
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube.com/embed/${videoID}`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    document.getElementById("container").appendChild(iframe);
+} else {
+    document.body.innerHTML = "<h1 style='color:white'>Ungültiger oder fehlender YouTube-Link</h1>";
+}
+</script>
+
+</body>
+</html>
